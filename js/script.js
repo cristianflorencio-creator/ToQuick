@@ -1,23 +1,54 @@
-const menuToggle=document.querySelector('.menu-toggle');
-const mainNav=document.querySelector('.main-nav');
-menuToggle?.addEventListener('click',()=>{const open=mainNav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));});
-document.querySelectorAll('.main-nav a').forEach(a=>a.addEventListener('click',()=>{mainNav.classList.remove('open');menuToggle?.setAttribute('aria-expanded','false');}));
-document.getElementById('year').textContent=new Date().getFullYear();
+document.addEventListener("DOMContentLoaded", () => {
+  const yearEl = document.getElementById("year");
+  if (yearEl) {
+    yearEl.textContent = new Date().getFullYear();
+  }
 
-const form=document.getElementById('contact-form');
-const note=document.getElementById('form-note');
-form?.addEventListener('submit',e=>{
-  e.preventDefault();
-  const d=new FormData(form);
-  const subject=encodeURIComponent(`Contato pelo site TOQUICK — ${d.get('area')}`);
-  const body=encodeURIComponent(`Nome: ${d.get('nome')}
-Empresa: ${d.get('empresa')||'-'}
-E-mail: ${d.get('email')}
-Telefone / WhatsApp: ${d.get('telefone')||'-'}
-Área de interesse: ${d.get('area')}
+  const toggle = document.querySelector(".menu-toggle");
+  const nav = document.getElementById("main-nav");
 
-Mensagem:
-${d.get('mensagem')}`);
-  window.location.href=`mailto:cristiano@toquick.com.br?subject=${subject}&body=${body}`;
-  note.textContent='Seu aplicativo de e-mail será aberto para concluir o envio.';
+  if (toggle && nav) {
+    toggle.addEventListener("click", () => {
+      const isOpen = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(isOpen));
+      toggle.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+    });
+
+    nav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        nav.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Abrir menu");
+      });
+    });
+  }
+
+  const form = document.getElementById("contact-form");
+  if (form) {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const nome = String(data.get("nome") || "").trim();
+      const empresa = String(data.get("empresa") || "").trim();
+      const email = String(data.get("email") || "").trim();
+      const telefone = String(data.get("telefone") || "").trim();
+      const area = String(data.get("area") || "").trim();
+      const mensagem = String(data.get("mensagem") || "").trim();
+
+      const subject = encodeURIComponent(`[TOQUICK] Contato — ${area || "Consultoria"}`);
+      const bodyLines = [
+        `Nome: ${nome}`,
+        empresa ? `Empresa: ${empresa}` : null,
+        `E-mail: ${email}`,
+        telefone ? `Telefone / WhatsApp: ${telefone}` : null,
+        `Área de interesse: ${area}`,
+        "",
+        "Mensagem:",
+        mensagem
+      ].filter(Boolean);
+
+      const body = encodeURIComponent(bodyLines.join("\n"));
+      window.location.href = `mailto:cristiano@toquick.com.br?subject=${subject}&body=${body}`;
+    });
+  }
 });
